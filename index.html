@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Créa — Impressions 3D personnalisées</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#F8F7F4;--surface:#FFFFFF;--ink:#1A1F36;--muted:#6B7080;--accent:#6C63FF;--accent2:#FF6584;--border:#E2E0F0;--radius:14px;--shadow:0 4px 24px rgba(26,31,54,.08)}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+    nav{position:sticky;top:0;z-index:100;background:rgba(248,247,244,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1rem,5vw,3rem);height:64px}
+    .logo{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.4rem;color:var(--accent);letter-spacing:-.03em;text-decoration:none}
+    .logo span{color:var(--ink)}
+    .cart-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:.5rem 1.2rem;font-size:.9rem;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:.5rem;transition:background .2s}
+    .cart-btn:hover{background:var(--accent)}
+    .cart-badge{background:var(--accent2);color:#fff;border-radius:50%;width:20px;height:20px;font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+    .hero{text-align:center;padding:clamp(3rem,8vw,6rem) clamp(1rem,5vw,3rem) clamp(2rem,5vw,4rem);max-width:780px;margin:0 auto}
+    .hero-eyebrow{display:inline-block;background:var(--accent);color:#fff;font-family:'Outfit',sans-serif;font-weight:500;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .9rem;border-radius:999px;margin-bottom:1.5rem}
+    .hero h1{font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;letter-spacing:-.04em;margin-bottom:1rem}
+    .hero h1 em{color:var(--accent);font-style:normal}
+    .hero p{color:var(--muted);font-size:1.05rem;line-height:1.7;max-width:540px;margin:0 auto 2rem}
+    .hero-badges{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}
+    .badge{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:.35rem .9rem;font-size:.8rem;color:var(--muted);font-weight:500}
+    .badge b{color:var(--ink)}
+
+    .section-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:1.7rem;letter-spacing:-.03em;margin-bottom:.4rem}
+    .section-sub{color:var(--muted);font-size:.95rem;margin-bottom:2rem}
+
+    .products-section{max-width:1100px;margin:0 auto;padding:0 clamp(1rem,5vw,3rem) 5rem}
+    .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem}
+
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:transform .25s,box-shadow .25s}
+    .card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(108,99,255,.13)}
+    .card-preview{height:220px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .card-preview svg{width:140px;height:140px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.18))}
+    .preview-label{position:absolute;bottom:.7rem;right:.7rem;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:999px;font-size:.7rem;font-weight:600;color:var(--ink);padding:.2rem .7rem;border:1px solid var(--border)}
+    .card-body{padding:1.25rem 1.5rem 1.5rem}
+    .card-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.3rem}
+    .card-desc{font-size:.87rem;color:var(--muted);line-height:1.5;margin-bottom:1.1rem}
+    .price{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.4rem;color:var(--accent)}
+    .price-note{font-size:.8rem;color:var(--muted);font-weight:400}
+
+    .options-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:.45rem}
+    .color-swatches{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem}
+    .swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2.5px solid transparent;transition:transform .15s,border-color .15s;position:relative}
+    .swatch:hover{transform:scale(1.15)}
+    .swatch.active{border-color:var(--ink)}
+    .swatch[title]:hover::after{content:attr(title);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:6px;padding:.2rem .5rem;font-size:.7rem;white-space:nowrap;pointer-events:none}
+    .prenom-wrap{margin-bottom:1.2rem}
+    .prenom-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:.55rem .85rem;font-family:'Inter',sans-serif;font-size:.9rem;color:var(--ink);background:var(--bg);transition:border-color .2s;outline:none}
+    .prenom-input:focus{border-color:var(--accent)}
+    .prenom-input::placeholder{color:#b0adc8}
+    .btn-add{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.75rem;font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:background .2s,transform .1s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+    .btn-add:hover{background:#5751e0}
+    .btn-add:active{transform:scale(.98)}
+    .btn-add.added{background:#22c55e}
+
+    .how-section{max-width:1100px;margin:0 auto;padding:0 clamp(1rem,5vw,3rem) 5rem}
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-top:1.5rem}
+    .step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+    .step-n{font-family:'Outfit',sans-serif;font-weight:900;font-size:2rem;color:var(--accent);opacity:.25;line-height:1;margin-bottom:.6rem}
+    .step h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;margin-bottom:.4rem}
+    .step p{font-size:.85rem;color:var(--muted);line-height:1.6}
+
+    .overlay{position:fixed;inset:0;background:rgba(26,31,54,.4);z-index:200;opacity:0;pointer-events:none;transition:opacity .3s}
+    .overlay.open{opacity:1;pointer-events:all}
+
+    .drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);z-index:201;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(26,31,54,.12)}
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.75rem}
+    .drawer-head h2{font-family:'Outfit',sans-serif;font-weight:700;font-size:1.15rem;flex:1}
+    .close-btn{background:var(--bg);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .2s;flex-shrink:0}
+    .close-btn:hover{background:var(--border)}
+    .back-btn{background:none;border:none;color:var(--accent);font-size:.9rem;font-weight:600;cursor:pointer;padding:0;font-family:'Inter',sans-serif}
+    .back-btn:hover{text-decoration:underline}
+
+    .step-indicator{display:flex;align-items:center;gap:.4rem;padding:.75rem 1.5rem;border-bottom:1px solid var(--border);background:var(--bg)}
+    .step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;border:2px solid var(--border);color:var(--muted);transition:all .3s;flex-shrink:0}
+    .step-dot.active{background:var(--accent);border-color:var(--accent);color:#fff}
+    .step-dot.done{background:#22c55e;border-color:#22c55e;color:#fff}
+    .step-line{flex:1;height:2px;background:var(--border);border-radius:1px}
+    .step-line.done{background:#22c55e}
+    .step-label{font-size:.75rem;color:var(--muted);font-weight:500}
+
+    .drawer-body{flex:1;overflow-y:auto;padding:1rem 1.5rem;display:flex;flex-direction:column;gap:.75rem}
+    .cart-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);gap:.5rem;text-align:center;padding:2rem 0}
+    .cart-empty svg{opacity:.3}
+    .cart-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.9rem 1rem;display:flex;gap:.9rem;align-items:center}
+    .ci-color{width:36px;height:36px;border-radius:8px;flex-shrink:0}
+    .ci-info{flex:1;min-width:0}
+    .ci-name{font-weight:600;font-size:.9rem}
+    .ci-details{font-size:.8rem;color:var(--muted)}
+    .ci-price{font-family:'Outfit',sans-serif;font-weight:700;color:var(--accent);white-space:nowrap}
+    .ci-remove{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1.1rem;padding:.2rem}
+    .ci-remove:hover{color:var(--accent2)}
+
+    .drawer-foot{padding:1.25rem 1.5rem;border-top:1px solid var(--border)}
+    .total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+    .total-label{font-weight:600;font-size:1rem}
+    .total-amount{font-family:'Outfit',sans-serif;font-weight:900;font-size:1.5rem;color:var(--accent)}
+
+    .order-form-inner{display:flex;flex-direction:column;gap:.85rem}
+    .form-row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+    .form-group{display:flex;flex-direction:column;gap:.3rem}
+    .form-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+    .form-input,.form-textarea{border:1.5px solid var(--border);border-radius:8px;padding:.6rem .9rem;font-family:'Inter',sans-serif;font-size:.9rem;color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s}
+    .form-input:focus,.form-textarea:focus{border-color:var(--accent)}
+    .form-textarea{min-height:70px;resize:vertical}
+    .recap-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem 1rem;font-size:.82rem;color:var(--muted);line-height:1.7}
+    .recap-box strong{color:var(--ink);display:block;margin-bottom:.3rem;font-size:.8rem}
+
+    .btn-primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:.8rem;font-family:'Outfit',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+    .btn-primary:hover{background:#5751e0}
+    .btn-primary:disabled{background:#b0adc8;cursor:not-allowed}
+    .success-banner{display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:1rem 1.2rem;color:#166534;font-weight:500;font-size:.9rem;line-height:1.5}
+    .success-banner.show{display:flex;gap:.6rem;align-items:flex-start}
+
+    footer{border-top:1px solid var(--border);padding:1.5rem clamp(1rem,5vw,3rem);text-align:center;color:var(--muted);font-size:.85rem}
+    footer a{color:var(--accent);text-decoration:none}
+    .divider{border:none;border-top:1px solid var(--border);margin:0 auto 3rem;max-width:1100px}
+    @media(max-width:480px){.form-row2{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">3D<span>Créa</span></a>
+  <button class="cart-btn" onclick="openCart()">
+    🛒 Panier <span class="cart-badge" id="cartCount">0</span>
+  </button>
+</nav>
+
+<section class="hero">
+  <span class="hero-eyebrow">✨ Fait à la main, imprimé en 3D</span>
+  <h1>Vos objets,<br/><em>votre prénom</em></h1>
+  <p>Chaque pièce est imprimée sur commande dans la couleur de votre choix. Personnalisée, unique, livrée chez vous.</p>
+  <div class="hero-badges">
+    <span class="badge">🎨 <b>12 couleurs</b> disponibles</span>
+    <span class="badge">✍️ <b>Prénom</b> gravé</span>
+    <span class="badge">📦 Livraison <b>7–10j</b></span>
+  </div>
+</section>
+
+<section class="products-section">
+  <p class="section-title">Nos créations</p>
+  <p class="section-sub">Choisissez votre produit, la couleur et entrez le prénom à graver.</p>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<hr class="divider" />
+
+<section class="how-section">
+  <p class="section-title">Comment ça marche ?</p>
+  <p class="section-sub">En 3 étapes simples, votre objet personnalisé arrive chez vous.</p>
+  <div class="steps">
+    <div class="step"><div class="step-n">01</div><h3>Choisissez & personnalisez</h3><p>Sélectionnez le produit, la couleur et entrez le prénom à graver.</p></div>
+    <div class="step"><div class="step-n">02</div><h3>Validez votre panier</h3><p>Vérifiez vos articles, entrez vos coordonnées et envoyez la commande.</p></div>
+    <div class="step"><div class="step-n">03</div><h3>On imprime & on livre</h3><p>On vous contacte pour le paiement, puis on expédie sous 3–5 jours.</p></div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 3DCréa — Impressions 3D personnalisées · <a href="mailto:contact@3dcrea.fr">contact@3dcrea.fr</a></p>
+</footer>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+<div class="drawer" id="cartDrawer">
+  <div class="drawer-head" id="drawerHead">
+    <span id="backWrap"></span>
+    <h2 id="drawerTitle">🛒 Mon panier</h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot active" id="dot1">1</div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-dot" id="dot2">2</div>
+    <span class="step-label" style="margin-left:.4rem">Commande</span>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <div class="cart-empty" id="cartEmpty">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <p>Votre panier est vide.<br/>Ajoutez vos créations !</p>
+    </div>
+  </div>
+  <div class="drawer-foot" id="drawerFoot" style="display:none">
+    <div class="total-row">
+      <span class="total-label">Total</span>
+      <span class="total-amount" id="totalAmount">0 €</span>
+    </div>
+    <button class="btn-primary" id="drawerActionBtn" onclick="drawerAction()">📝 Passer commande</button>
+    <div class="success-banner" id="successBanner">
+      ✅ <span>Commande envoyée !<br/>On vous recontacte sous 24h pour confirmer et organiser le paiement.</span>
+    </div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.75rem;text-align:center">Paiement organisé après confirmation par email.</p>
+  </div>
+</div>
+
+<script>
+const COLORS=[
+  {name:'Blanc nacré',hex:'#F5F5F0'},{name:'Noir mat',hex:'#1C1C1E'},{name:'Rouge rubis',hex:'#C0392B'},
+  {name:'Bleu marine',hex:'#1A237E'},{name:'Vert sauge',hex:'#6A9E7A'},{name:'Rose poudré',hex:'#F4A7B9'},
+  {name:'Jaune soleil',hex:'#F9D835'},{name:'Orange brûlé',hex:'#E67E22'},{name:'Violet prune',hex:'#6C3483'},
+  {name:'Turquoise',hex:'#1ABC9C'},{name:'Gris ardoise',hex:'#7F8C8D'},{name:'Or métal',hex:'#C8A951'},
+];
+const PRODUCTS=[
+  {id:1,name:'Porte-clés Prénom',desc:'Porte-clés gravé avec le prénom de votre choix.',price:8,bg:'#EEF0FF',shape:'keychain'},
+  {id:2,name:'Marque-page 3D',desc:'Marque-page géométrique avec prénom gravé en relief.',price:6,bg:'#FFF0F5',shape:'bookmark'},
+  {id:3,name:'Vide-poche Personnalisé',desc:'Petit vide-poche design pour bureau ou entrée.',price:14,bg:'#F0FFF4',shape:'tray'},
+  {id:4,name:'Présentoir Prénom',desc:'Lettre en volume à poser, décoration chambre ou bureau.',price:18,bg:'#FFFBF0',shape:'letter'},
+  {id:5,name:'Pot à Crayons',desc:'Pot à crayons gravé, idéal pour la rentrée ou comme cadeau.',price:16,bg:'#F0F8FF',shape:'pot'},
+  {id:6,name:'Bijou de Sac 3D',desc:'Pendentif de sac léger et coloré avec initiale ou prénom en 3D.',price:10,bg:'#FDF0FF',shape:'pendant'},
+];
+
+function getShape(shape,c){
+  const s={
+    keychain:`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><circle cx="70" cy="45" r="28" fill="none" stroke="${c}" stroke-width="9"/><rect x="55" y="72" width="30" height="48" rx="8" fill="${c}"/><rect x="62" y="80" width="16" height="6" rx="2" fill="white" opacity=".5"/><rect x="62" y="92" width="16" height="6" rx="2" fill="white" opacity=".5"/></svg>`,
+    bookmark:`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><rect x="42" y="15" width="56" height="110" rx="6" fill="${c}"/><polygon points="42,125 70,105 98,125" fill="white" opacity=".2"/><rect x="55" y="35" width="30" height="5" rx="2.5" fill="white" opacity=".55"/><rect x="55" y="48" width="22" height="5" rx="2.5" fill="white" opacity=".35"/></svg>`,
+    tray:`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="55" width="100" height="65" rx="10" fill="${c}"/><rect x="28" y="63" width="84" height="49" rx="6" fill="white" opacity=".15"/><rect x="35" y="30" width="70" height="30" rx="8" fill="${c}" opacity=".6"/><rect x="48" y="72" width="44" height="7" rx="3.5" fill="white" opacity=".5"/></svg>`,
+    letter:`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><text x="70" y="112" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="110" fill="${c}">A</text><text x="70" y="112" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="110" fill="white" opacity=".12">A</text></svg>`,
+    pot:`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="50" width="80" height="75" rx="12" fill="${c}"/><rect x="38" y="58" width="64" height="59" rx="8" fill="white" opacity=".12"/><rect x="42" y="20" width="6" height="38" rx="3" fill="${c}" opacity=".7"/><rect x="58" y="15" width="6" height="38" rx="3" fill="${c}" opacity=".7"/><rect x="76" y="20" width="6" height="38" rx="3" fill="${c}" opacity=".7"/><rect x="92" y="25" width="6" height="28" rx="3" fill="${c}" opacity=".7"/><rect x="42" y="70" width="56" height="7" rx="3.5" fill="white" opacity=".5"/></svg>`,
+    pendant:`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><line x1="70" y1="10" x2="70" y2="38" stroke="#999" stroke-width="3" stroke-linecap="round"/><circle cx="70" cy="85" r="45" fill="${c}"/><circle cx="70" cy="85" r="33" fill="white" opacity=".12"/><text x="70" y="97" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="900" font-size="36" fill="white" opacity=".85">A</text></svg>`,
+  };
+  return s[shape]||s.keychain;
+}
+
+let cart=[];
+let cardStates={};
+let drawerStep=1;
+
+function buildProducts(){
+  const grid=document.getElementById('productsGrid');
+  PRODUCTS.forEach(p=>{
+    cardStates[p.id]={colorIndex:0,prenom:''};
+    const div=document.createElement('div');
+    div.className='card'; div.id='card-'+p.id;
+    div.innerHTML=cardHTML(p);
+    grid.appendChild(div);
+  });
+}
+
+function cardHTML(p){
+  const st=cardStates[p.id];
+  const col=COLORS[st.colorIndex];
+  const sw=COLORS.map((c,i)=>`<span class="swatch ${i===st.colorIndex?'active':''}" style="background:${c.hex};border-color:${i===st.colorIndex?'var(--ink)':'transparent'}" title="${c.name}" onclick="selectColor(${p.id},${i})"></span>`).join('');
+  return `<div class="card-preview" style="background:${p.bg}"><div id="shape-${p.id}">${getShape(p.shape,col.hex)}</div><span class="preview-label" id="previewLabel-${p.id}">${st.prenom||'Prénom'}</span></div>
+  <div class="card-body"><div class="card-title">${p.name}</div><div class="card-desc">${p.desc}</div>
+  <div class="price">${p.price} € <span class="price-note">/ pièce</span></div><br/>
+  <div class="options-label">Couleur — <span id="colorName-${p.id}">${col.name}</span></div>
+  <div class="color-swatches">${sw}</div>
+  <div class="prenom-wrap"><div class="options-label">Prénom à graver</div><input class="prenom-input" type="text" maxlength="20" placeholder="Ex : Sophie" value="${st.prenom}" oninput="updatePrenom(${p.id},this.value)"/></div>
+  <button class="btn-add" id="btn-${p.id}" onclick="addToCart(${p.id})">🛒 Ajouter au panier</button></div>`;
+}
+
+function selectColor(pid,idx){cardStates[pid].colorIndex=idx;refreshCard(pid);}
+function updatePrenom(pid,val){cardStates[pid].prenom=val;const l=document.getElementById('previewLabel-'+pid);if(l)l.textContent=val||'Prénom';}
+function refreshCard(pid){const c=document.getElementById('card-'+pid);const p=PRODUCTS.find(x=>x.id===pid);if(c&&p)c.innerHTML=cardHTML(p);}
+
+function addToCart(pid){
+  const p=PRODUCTS.find(x=>x.id===pid);
+  const st=cardStates[pid];
+  const col=COLORS[st.colorIndex];
+  cart.push({id:Date.now(),name:p.name,prenom:st.prenom||'(sans prénom)',color:col.name,hex:col.hex,price:p.price});
+  renderStep1();
+  document.getElementById('cartCount').textContent=cart.length;
+  const btn=document.getElementById('btn-'+pid);
+  if(btn){btn.innerHTML='✅ Ajouté !';btn.classList.add('added');setTimeout(()=>{btn.innerHTML='🛒 Ajouter au panier';btn.classList.remove('added');},1500);}
+}
+function removeFromCart(cid){cart=cart.filter(x=>x.id!==cid);renderStep1();document.getElementById('cartCount').textContent=cart.length;}
+
+function renderStep1(){
+  const body=document.getElementById('drawerBody');
+  const foot=document.getElementById('drawerFoot');
+  const empty=document.getElementById('cartEmpty');
+  [...body.children].forEach(c=>{if(c!==empty)c.remove();});
+  if(cart.length===0){empty.style.display='flex';foot.style.display='none';}
+  else{
+    empty.style.display='none';foot.style.display='block';
+    cart.forEach(item=>{
+      const el=document.createElement('div');
+      el.className='cart-item';
+      el.innerHTML=`<div class="ci-color" style="background:${item.hex};border:1px solid rgba(0,0,0,.08)"></div><div class="ci-info"><div class="ci-name">${item.name}</div><div class="ci-details">${item.color} · ✍️ ${item.prenom}</div></div><div class="ci-price">${item.price} €</div><button class="ci-remove" onclick="removeFromCart(${item.id})">✕</button>`;
+      body.appendChild(el);
+    });
+    const total=cart.reduce((s,x)=>s+x.price,0);
+    document.getElementById('totalAmount').textContent=total+' €';
+    document.getElementById('drawerActionBtn').textContent='📝 Passer commande';
+    document.getElementById('drawerActionBtn').disabled=false;
+    document.getElementById('drawerActionBtn').onclick=goToStep2;
+  }
+}
+
+function renderStep2(){
+  const body=document.getElementById('drawerBody');
+  const empty=document.getElementById('cartEmpty');
+  [...body.children].forEach(c=>{if(c!==empty)c.remove();});
+  empty.style.display='none';
+  const total=cart.reduce((s,x)=>s+x.price,0);
+  const recapLines=cart.map(x=>`• ${x.name} — ${x.color} — ✍️ ${x.prenom} — ${x.price} €`).join('<br/>');
+  const form=document.createElement('div');
+  form.className='order-form-inner';
+  form.innerHTML=`
+    <div class="recap-box"><strong>📦 Votre commande</strong>${recapLines}<br/><br/><strong style="color:var(--accent)">Total : ${total} €</strong></div>
+    <div class="form-row2">
+      <div class="form-group"><label class="form-label">Prénom</label><input class="form-input" id="fPrenom" type="text" placeholder="Marie"/></div>
+      <div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="fNom" type="text" placeholder="Dupont"/></div>
+    </div>
+    <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="fEmail" type="email" placeholder="marie@exemple.fr"/></div>
+    <div class="form-group"><label class="form-label">Téléphone</label><input class="form-input" id="fTel" type="tel" placeholder="06 12 34 56 78"/></div>
+    <div class="form-group"><label class="form-label">Adresse de livraison *</label><input class="form-input" id="fAdresse" type="text" placeholder="12 rue des Lilas, 75001 Paris"/></div>
+    <div class="form-group"><label class="form-label">Message / demande spéciale</label><textarea class="form-textarea" id="fMessage" placeholder="Police souhaitée, couleur personnalisée…"></textarea></div>`;
+  body.appendChild(form);
+  document.getElementById('drawerActionBtn').textContent='📬 Envoyer ma commande';
+  document.getElementById('drawerActionBtn').disabled=false;
+  document.getElementById('drawerActionBtn').onclick=submitOrder;
+  document.getElementById('successBanner').classList.remove('show');
+}
+
+function goToStep2(){
+  drawerStep=2;
+  document.getElementById('drawerTitle').textContent='📝 Mes coordonnées';
+  document.getElementById('dot1').className='step-dot done';document.getElementById('dot1').textContent='✓';
+  document.getElementById('line1').className='step-line done';
+  document.getElementById('dot2').className='step-dot active';
+  document.getElementById('backWrap').innerHTML='<button class="back-btn" onclick="goToStep1()">← Retour</button>';
+  renderStep2();
+}
+
+function goToStep1(){
+  drawerStep=1;
+  document.getElementById('drawerTitle').textContent='🛒 Mon panier';
+  document.getElementById('dot1').className='step-dot active';document.getElementById('dot1').textContent='1';
+  document.getElementById('line1').className='step-line';
+  document.getElementById('dot2').className='step-dot';
+  document.getElementById('backWrap').innerHTML='';
+  renderStep1();
+}
+
+function openCart(){goToStep1();document.getElementById('cartDrawer').classList.add('open');document.getElementById('overlay').classList.add('open');}
+function closeCart(){document.getElementById('cartDrawer').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+
+function submitOrder(){
+  const email=(document.getElementById('fEmail')||{}).value?.trim()||'';
+  const adresse=(document.getElementById('fAdresse')||{}).value?.trim()||'';
+  const prenom=(document.getElementById('fPrenom')||{}).value?.trim()||'';
+  const nom=(document.getElementById('fNom')||{}).value?.trim()||'';
+  const tel=(document.getElementById('fTel')||{}).value||'';
+  const msg=(document.getElementById('fMessage')||{}).value||'';
+  if(!email||!adresse){alert('Merci de renseigner votre email et adresse de livraison.');return;}
+  if(!email.includes('@')){alert('Email invalide.');return;}
+  const total=cart.reduce((s,x)=>s+x.price,0);
+  const recapTxt=cart.map(x=>`- ${x.name} | ${x.color} | Prénom: ${x.prenom} | ${x.price}€`).join('\n');
+  const subject=encodeURIComponent('Commande 3DCréa — '+prenom+' '+nom);
+  const body=encodeURIComponent('Nouvelle commande 3DCréa\n\nClient : '+prenom+' '+nom+'\nEmail : '+email+'\nTél : '+tel+'\nAdresse : '+adresse+'\n\nCommande :\n'+recapTxt+'\n\nTotal : '+total+' €\n\nMessage : '+(msg||'Aucun'));
+  window.location.href='mailto:contact@3dcrea.fr?subject='+subject+'&body='+body;
+  document.getElementById('successBanner').classList.add('show');
+  const btn=document.getElementById('drawerActionBtn');
+  btn.disabled=true;btn.textContent='✅ Envoyé !';
+  cart=[];document.getElementById('cartCount').textContent='0';
+}
+
+buildProducts();
+</script>
+</body>
+</html>
